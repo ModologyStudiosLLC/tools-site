@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Which AI Model? — Modology Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800;900&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:           #EDECE8;
+  --surface:      #E4E3DF;
+  --surface-hi:   #FAFAF8;
+  --border:       #D4D2CC;
+  --border-hi:    #B8B5AD;
+  --orange:       #E05218;
+  --orange-dim:   rgba(224,82,24,0.07);
+  --text:         #111110;
+  --muted:        #5A5955;
+  --subtle:       #999791;
+  --font:         'Inter', system-ui, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+/* ── Nav ──────────────────────────────────────────────────────────── */
+
+nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 32px;
+  max-width: 800px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.nav-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--text);
+}
+
+.nav-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--orange);
+  flex-shrink: 0;
+}
+
+.nav-name {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.nav-back {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--subtle);
+  text-decoration: none;
+  transition: color 0.14s;
+}
+
+.nav-back:hover { color: var(--muted); }
+
+/* ── Hero ─────────────────────────────────────────────────────────── */
+
+.hero {
+  padding: 48px 32px 56px;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.hero h1 {
+  font-size: clamp(3.2rem, 10vw, 6rem);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 0.92;
+  color: var(--text);
+  margin-bottom: 28px;
+}
+
+.hero h1 span {
+  color: var(--orange);
+}
+
+.hero-sub {
+  font-size: 1rem;
+  color: var(--muted);
+  line-height: 1.65;
+  max-width: 380px;
+  font-weight: 400;
+}
+
+/* ── Main content ─────────────────────────────────────────────────── */
+
+.content {
+  padding: 0 32px 80px;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+/* ── Steps ────────────────────────────────────────────────────────── */
+
+.step {
+  margin-bottom: 0;
+}
+
+.step + .step {
+  margin-top: 40px;
+  padding-top: 40px;
+  border-top: 1px solid var(--border);
+}
+
+.step-head {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.step-n {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--subtle);
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.step h2 {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--text);
+}
+
+/* ── Task grid ────────────────────────────────────────────────────── */
+
+.task-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+@media (min-width: 520px) {
+  .task-grid { grid-template-columns: repeat(4, 1fr); }
+}
+
+.task-card {
+  background: var(--surface-hi);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 18px 14px;
+  cursor: pointer;
+  transition: border-color 0.13s, box-shadow 0.13s;
+  user-select: none;
+}
+
+.task-card:hover {
+  border-color: var(--border-hi);
+  box-shadow: 0 2px 8px rgba(17,17,16,0.06);
+}
+
+.task-card.selected {
+  border-color: var(--orange);
+  background: var(--orange-dim);
+  box-shadow: none;
+}
+
+.task-icon {
+  font-size: 1.1rem;
+  display: block;
+  margin-bottom: 10px;
+  line-height: 1;
+}
+
+.task-name {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.25;
+  margin-bottom: 5px;
+}
+
+.task-desc {
+  font-size: 0.7rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+/* ── Slider ───────────────────────────────────────────────────────── */
+
+.slider-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.slider-end {
+  font-size: 0.8rem;
+  color: var(--muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+input[type="range"] {
+  flex: 1;
+  -webkit-appearance: none;
+  height: 2px;
+  background: var(--border-hi);
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--text);
+  cursor: pointer;
+  transition: transform 0.12s;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+
+.slider-reading {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--orange);
+  min-width: 88px;
+  text-align: right;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ── Chips ────────────────────────────────────────────────────────── */
+
+.chips { display: flex; flex-wrap: wrap; gap: 7px; }
+
+.chip {
+  padding: 7px 15px;
+  border-radius: 40px;
+  border: 1px solid var(--border);
+  background: var(--surface-hi);
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+  transition: border-color 0.13s, color 0.13s, background 0.13s;
+  user-select: none;
+}
+
+.chip:hover { border-color: var(--border-hi); color: var(--text); }
+
+.chip.selected {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
+}
+
+/* ── Submit ───────────────────────────────────────────────────────── */
+
+.submit-row { margin-top: 28px; }
+
+.submit-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 26px;
+  border-radius: 40px;
+  background: var(--text);
+  color: var(--bg);
+  border: none;
+  font-family: var(--font);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: -0.01em;
+  transition: opacity 0.13s;
+}
+
+.submit-btn:hover { opacity: 0.78; }
+
+/* ── Result ───────────────────────────────────────────────────────── */
+
+#result { display: none; }
+#result.visible { display: block; }
+
+.result-sep { height: 1px; background: var(--border); margin: 56px 0 48px; }
+
+.result-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--subtle);
+  margin-bottom: 10px;
+}
+
+#result-title {
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--text);
+  margin-bottom: 36px;
+}
+
+/* Model cards */
+.model-card {
+  background: var(--surface-hi);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 26px;
+  margin-bottom: 8px;
+  position: relative;
+  overflow: hidden;
+}
+
+.model-card.primary { border-color: var(--orange); }
+
+.best-badge {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: var(--orange);
+  color: #fff;
+  padding: 3px 10px;
+  border-radius: 40px;
+}
+
+.model-name {
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--text);
+  margin-bottom: 3px;
+  padding-right: 100px;
+}
+
+.model-family {
+  font-size: 0.76rem;
+  color: var(--subtle);
+  margin-bottom: 14px;
+  font-weight: 500;
+}
+
+.model-verdict {
+  font-size: 0.9rem;
+  color: var(--muted);
+  line-height: 1.68;
+  margin-bottom: 18px;
+}
+
+.model-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 18px;
+}
+
+.stat {
+  background: var(--surface);
+  border-radius: 6px;
+  padding: 7px 12px;
+}
+
+.stat-label {
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--subtle);
+  margin-bottom: 3px;
+}
+
+.stat-value {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.why-list { list-style: none; }
+
+.why-list li {
+  font-size: 0.8rem;
+  color: var(--muted);
+  padding-left: 14px;
+  position: relative;
+  margin-bottom: 4px;
+}
+
+.why-list li::before {
+  content: '—';
+  position: absolute;
+  left: 0;
+  color: var(--subtle);
+}
+
+/* ── CTA ──────────────────────────────────────────────────────────── */
+
+.cta-note {
+  margin-top: 40px;
+  padding-top: 28px;
+  border-top: 1px solid var(--border);
+}
+
+.cta-note p {
+  font-size: 0.9rem;
+  color: var(--muted);
+  line-height: 1.68;
+  margin-bottom: 12px;
+  max-width: 480px;
+}
+
+.cta-link {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--orange);
+  text-decoration: none;
+  letter-spacing: -0.01em;
+  border-bottom: 1px solid rgba(224,82,24,0.35);
+  transition: border-color 0.13s;
+}
+
+.cta-link:hover { border-color: var(--orange); }
+
+.reset-row { margin-top: 32px; }
+
+.reset-btn {
+  background: none;
+  border: none;
+  font-family: var(--font);
+  font-size: 0.8rem;
+  color: var(--subtle);
+  cursor: pointer;
+  padding: 0;
+  transition: color 0.13s;
+}
+
+.reset-btn:hover { color: var(--muted); }
+
+/* ── Animations ───────────────────────────────────────────────────── */
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.anim { animation: fadeUp 0.28s ease both; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="../">
+    <span class="nav-dot"></span>
+    <span class="nav-name">Modology Tools</span>
+  </a>
+  <a class="nav-back" href="../">All tools</a>
+</nav>
+
+<div class="hero">
+  <h1>Which<br>model<span>?</span></h1>
+  <p class="hero-sub">Four questions. One specific recommendation — with the reasoning behind it.</p>
+</div>
+
+<div class="content">
+
+  <div class="step" id="step1">
+    <div class="step-head">
+      <span class="step-n">01</span>
+      <h2>What are you building or doing?</h2>
+    </div>
+    <div class="task-grid" id="task-cards"></div>
+  </div>
+
+  <div class="step" id="step2" style="display:none">
+    <div class="step-head">
+      <span class="step-n">02</span>
+      <h2>Quality vs. speed — where do you land?</h2>
+    </div>
+    <div class="slider-row">
+      <span class="slider-end">Speed</span>
+      <input type="range" id="quality-slider" min="0" max="100" value="50"/>
+      <span class="slider-reading" id="quality-label">Balanced</span>
+    </div>
+  </div>
+
+  <div class="step" id="step3" style="display:none">
+    <div class="step-head">
+      <span class="step-n">03</span>
+      <h2>How much context do you need?</h2>
+    </div>
+    <div class="chips" id="context-chips"></div>
+  </div>
+
+  <div class="step" id="step4" style="display:none">
+    <div class="step-head">
+      <span class="step-n">04</span>
+      <h2>Any hard constraints?</h2>
+    </div>
+    <div class="chips" id="constraint-chips"></div>
+    <div class="submit-row">
+      <button class="submit-btn" id="get-recommendation">Get recommendation →</button>
+    </div>
+  </div>
+
+  <div id="result-divider" class="result-sep" style="display:none"></div>
+
+  <div id="result">
+    <p class="result-label">Your recommendation</p>
+    <h2 id="result-title"></h2>
+    <div id="result-cards"></div>
+    <div class="cta-note">
+      <p>Tracking actual AI spend across models in production? ClawCost is a self-hosted proxy that logs per-model cost with hard budget limits — no code changes required.</p>
+      <a class="cta-link" href="https://github.com/ModologyStudiosLLC/clawcost" target="_blank" rel="noopener">See ClawCost →</a>
+    </div>
+    <div class="reset-row">
+      <button class="reset-btn" id="reset-btn">← Start over</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const TASKS = [
+  { id:"coding",    icon:"⌨️", title:"Code",              desc:"Write, review, debug, architect" },
+  { id:"reasoning", icon:"◎",  title:"Complex reasoning", desc:"Analysis, research, strategy" },
+  { id:"writing",   icon:"✦",  title:"Writing & copy",    desc:"Docs, emails, content" },
+  { id:"agents",    icon:"⟳",  title:"Agents",            desc:"Long-running, tool use, workflows" },
+  { id:"data",      icon:"⊟",  title:"Data & analysis",   desc:"Tables, reports, extraction" },
+  { id:"vision",    icon:"◉",  title:"Vision",            desc:"Screenshots, diagrams, docs" },
+  { id:"chat",      icon:"⬡",  title:"Chat / Q&A",        desc:"Real-time, support, voice" },
+  { id:"batch",     icon:"⋮⋮",  title:"High-volume",       desc:"Thousands of calls, tagging" },
+];
+
+const CONTEXTS = [
+  { id:"small",  label:"Small — single prompt (< 8K)" },
+  { id:"medium", label:"Medium — docs or codebase (8K–32K)" },
+  { id:"large",  label:"Large — full repo or report (32K–200K)" },
+  { id:"xlarge", label:"XL — massive files or book-length (200K+)" },
+];
+
+const CONSTRAINTS = [
+  { id:"cost",       label:"Lowest cost per token" },
+  { id:"speed",      label:"Lowest latency" },
+  { id:"privacy",    label:"Self-hosted / on-prem" },
+  { id:"openai",     label:"OpenAI-compatible API" },
+  { id:"vision_req", label:"Must support vision" },
+  { id:"none",       label:"No hard constraints" },
+];
+
+const MODELS = {
+  opus46:     { name:"Claude Opus 4.6",    family:"Anthropic · Claude 4",  context:200000,  costIn:15,   costOut:75,  speed:"Moderate",               vision:true,  strengths:["coding","reasoning","agents","data","writing"],              verdict:"The highest-capability model available. Best for tasks where answer quality is the only thing that matters — complex multi-step reasoning, ambiguous engineering problems, and long-horizon agentic workflows. Not suited for high-volume or latency-sensitive work.",                                                                  why:["Strongest reasoning and instruction-following available","200K context — fits entire codebases","Best for agents that need to self-correct and plan"] },
+  sonnet46:   { name:"Claude Sonnet 4.6",  family:"Anthropic · Claude 4",  context:200000,  costIn:3,    costOut:15,  speed:"Fast",                   vision:true,  strengths:["coding","writing","agents","reasoning","vision","data","chat"],verdict:"The best all-rounder. Delivers near-Opus quality at a fraction of the cost. The right default for most production applications, agentic pipelines, and coding tasks where you want great output without paying Opus prices.",                                                            why:["5× cheaper than Opus with ~90% of the quality","200K context for large codebases","Fastest in the Claude 4 family"] },
+  haiku45:    { name:"Claude Haiku 4.5",   family:"Anthropic · Claude 4",  context:200000,  costIn:0.8,  costOut:4,   speed:"Very fast",              vision:true,  strengths:["chat","batch","writing","data"],                             verdict:"The speed-and-cost option. Ideal for high-volume classification, tagging, simple Q&A, and chatbots where you're making thousands of calls. Not suited for complex reasoning or long agentic chains.",                                                                                                                      why:["Cheapest Claude model — ~10× less than Sonnet","Very low latency, good for real-time streaming","Sufficient for classification, triage, and simple chat"] },
+  gpt4o:      { name:"GPT-4o",             family:"OpenAI",                context:128000,  costIn:2.5,  costOut:10,  speed:"Fast",                   vision:true,  strengths:["coding","vision","reasoning","chat","data"],                 verdict:"OpenAI's general-purpose flagship. Strong on coding and vision tasks. A solid choice if you're already in the OpenAI ecosystem or need broad third-party integration support. Smaller context window than Claude 4.",                                                                                                why:["Strong coding and vision performance","128K context — adequate for most tasks","Widest ecosystem compatibility"] },
+  gpt4omini:  { name:"GPT-4o mini",        family:"OpenAI",                context:128000,  costIn:0.15, costOut:0.6, speed:"Very fast",              vision:true,  strengths:["batch","chat","writing","data"],                             verdict:"OpenAI's cost-optimized model. Best for high-volume, simple tasks where GPT-4o is overkill. Comparable to Haiku for budget-conscious production workloads.",                                                                                                                                              why:["Extremely cheap — $0.15/M input tokens","Fast and capable for simple NLP tasks","Good for summarization, classification, extraction at scale"] },
+  gemini25pro:{ name:"Gemini 2.5 Pro",     family:"Google",                context:1000000, costIn:1.25, costOut:10,  speed:"Moderate",               vision:true,  strengths:["reasoning","data","coding","vision","xlarge"],               verdict:"The context window king — up to 1M tokens. The right choice when you need to fit an entire codebase, a book, or hours of transcript into one call. Strong reasoning, competitive pricing, but Google ecosystem dependency.",                                                                         why:["1M token context — unmatched for very large inputs","Competitive pricing for the capability level","Strong multimodal — text, image, video, audio"] },
+  llama4:     { name:"Llama 4 Maverick",   family:"Meta · Open source",    context:128000,  costIn:0.22, costOut:0.88,speed:"Fast (API) / Self-host", vision:true,  strengths:["coding","batch","writing","data","vision","privacy"],         verdict:"Meta's latest open-source model with native vision support. Strong coding and reasoning, available via hosted APIs (Fireworks, Together) or fully self-hosted with Ollama. The open-source default for teams that want model ownership.",                                                                   why:["Fully open-source — runs on your own hardware via Ollama","Native multimodal — text and image in one call","~$0.22/M input via hosted APIs"] },
+  deepseekv3: { name:"DeepSeek V3",        family:"DeepSeek",              context:128000,  costIn:0.27, costOut:1.1, speed:"Fast",                   vision:false, strengths:["coding","reasoning","data","writing"],                       verdict:"A high-performance model at a fraction of the cost of frontier models. Competitive with GPT-4o on coding and reasoning benchmarks. The go-to pick when you need strong output quality but can't justify Sonnet or GPT-4o pricing.",                                                                             why:["Strong coding — competitive with GPT-4o at ~1/10 the cost","$0.27/M input, $1.10/M output","Cache hit pricing as low as $0.07/M input"] },
+};
+
+function scoreModels(task, quality, contextSize, constraints) {
+  const scores = {};
+  for (const [id, m] of Object.entries(MODELS)) {
+    let s = 0;
+    if (m.strengths.includes(task)) s += 40;
+    const q = quality/100, spd = 1-q;
+    const costScore = 1 - Math.min(m.costIn/15, 1);
+    s += spd * 20 * costScore;
+    const qMap = { opus46:1, gemini25pro:0.9, sonnet46:0.88, gpt4o:0.82, mistral:0.75, llama3370b:0.72, haiku45:0.65, gpt4omini:0.60 };
+    s += q * 30 * (qMap[id]||0.5);
+    const ctxNeeds = { small:8000, medium:32000, large:200000, xlarge:500000 };
+    s += m.context >= (ctxNeeds[contextSize]||32000) ? 15 : -20;
+    if (constraints.includes("cost"))      { s += costScore*15; if (m.costIn>5) s-=25; }
+    if (constraints.includes("speed"))     { s += spd*15; }
+    if (constraints.includes("privacy"))   { s += id==="llama3370b" ? 30 : -30; }
+    if (constraints.includes("openai"))    { if (id==="gpt4o"||id==="gpt4omini") s+=20; }
+    if (constraints.includes("vision_req")){ if (!m.vision) s-=50; }
+    if (contextSize==="xlarge")            { if (id==="gemini25pro") s+=25; if (m.context<500000) s-=15; }
+    scores[id] = s;
+  }
+  return Object.entries(scores).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([id])=>({id,model:MODELS[id]}));
+}
+
+const state = { task:null, quality:50, context:null, constraints:[] };
+
+function show(id) { const el=document.getElementById(id); el.style.display=''; el.classList.add('anim'); }
+function hide(id) { document.getElementById(id).style.display='none'; }
+function fmtCost(n) { return n<1 ? `$${n.toFixed(2)}/M` : `$${n.toFixed(0)}/M`; }
+
+document.getElementById('task-cards').innerHTML = TASKS.map(t=>`
+  <div class="task-card" data-task="${t.id}" onclick="selectTask('${t.id}')">
+    <span class="task-icon">${t.icon}</span>
+    <div class="task-name">${t.title}</div>
+    <div class="task-desc">${t.desc}</div>
+  </div>`).join('');
+
+document.getElementById('context-chips').innerHTML = CONTEXTS.map(c=>`
+  <span class="chip" data-ctx="${c.id}" onclick="selectCtx('${c.id}')">${c.label}</span>`).join('');
+
+document.getElementById('constraint-chips').innerHTML = CONSTRAINTS.map(c=>`
+  <span class="chip" data-con="${c.id}" onclick="toggleCon('${c.id}')">${c.label}</span>`).join('');
+
+function selectTask(id) {
+  state.task = id;
+  document.querySelectorAll('.task-card').forEach(c=>c.classList.toggle('selected', c.dataset.task===id));
+  show('step2'); show('step3'); show('step4');
+  document.getElementById('step2').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function selectCtx(id) {
+  state.context = id;
+  document.querySelectorAll('#context-chips .chip').forEach(c=>c.classList.toggle('selected', c.dataset.ctx===id));
+}
+
+function toggleCon(id) {
+  if (id==='none') {
+    state.constraints = ['none'];
+    document.querySelectorAll('#constraint-chips .chip').forEach(c=>c.classList.toggle('selected', c.dataset.con==='none'));
+    return;
+  }
+  state.constraints = state.constraints.filter(c=>c!=='none');
+  const i = state.constraints.indexOf(id);
+  i>=0 ? state.constraints.splice(i,1) : state.constraints.push(id);
+  document.querySelectorAll('#constraint-chips .chip').forEach(c=>{
+    if (c.dataset.con==='none') { c.classList.remove('selected'); return; }
+    c.classList.toggle('selected', state.constraints.includes(c.dataset.con));
+  });
+}
+
+document.getElementById('quality-slider').addEventListener('input', function() {
+  state.quality = +this.value;
+  const v = +this.value;
+  document.getElementById('quality-label').textContent =
+    v<20?'Speed first':v<40?'Leaning fast':v<60?'Balanced':v<80?'Leaning quality':'Quality first';
+});
+
+document.getElementById('get-recommendation').addEventListener('click', ()=>{
+  if (!state.task)              { alert('Pick a task type first.'); return; }
+  if (!state.context)           { alert('Pick a context size.'); return; }
+  if (!state.constraints.length){ alert('Pick at least one constraint.'); return; }
+  showResult();
+});
+
+function showResult() {
+  const top = scoreModels(state.task, state.quality, state.context, state.constraints);
+  const taskLabel = TASKS.find(t=>t.id===state.task)?.title||state.task;
+  document.getElementById('result-title').textContent = `Best for: ${taskLabel.toLowerCase()}`;
+  document.getElementById('result-cards').innerHTML = top.map((item,i)=>{
+    const m=item.model, p=i===0;
+    return `<div class="model-card${p?' primary':''}">
+      ${p?'<span class="best-badge">Best match</span>':''}
+      <div class="model-name">${m.name}</div>
+      <div class="model-family">${m.family}</div>
+      <div class="model-verdict">${m.verdict}</div>
+      <div class="model-stats">
+        <div class="stat"><div class="stat-label">Input</div><div class="stat-value">${fmtCost(m.costIn)} tokens</div></div>
+        <div class="stat"><div class="stat-label">Output</div><div class="stat-value">${fmtCost(m.costOut)} tokens</div></div>
+        <div class="stat"><div class="stat-label">Context</div><div class="stat-value">${m.context>=1000000?'1M':(m.context/1000).toFixed(0)+'K'} tokens</div></div>
+        <div class="stat"><div class="stat-label">Speed</div><div class="stat-value">${m.speed}</div></div>
+        <div class="stat"><div class="stat-label">Vision</div><div class="stat-value">${m.vision?'Yes':'No'}</div></div>
+      </div>
+      <ul class="why-list">${m.why.map(w=>`<li>${w}</li>`).join('')}</ul>
+    </div>`;
+  }).join('');
+  show('result-divider');
+  const r=document.getElementById('result');
+  r.classList.add('visible','anim');
+  r.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+document.getElementById('reset-btn').addEventListener('click', ()=>{
+  state.task=null; state.quality=50; state.context=null; state.constraints=[];
+  document.querySelectorAll('.task-card,.chip').forEach(el=>el.classList.remove('selected'));
+  document.getElementById('quality-slider').value=50;
+  document.getElementById('quality-label').textContent='Balanced';
+  hide('step2'); hide('step3'); hide('step4'); hide('result-divider');
+  document.getElementById('result').classList.remove('visible','anim');
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+</script>
+</body>
+</html>

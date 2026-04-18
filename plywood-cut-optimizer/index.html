@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plywood Cut Optimizer — Modology Tools</title>
+<meta name="description" content="Free plywood cut list optimizer. Enter dimensions, get optimized layouts. No signup.">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800;900&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:         #EDECE8;
+  --surface:    #FAFAF8;
+  --surface-2:  #E4E3DF;
+  --border:     #D4D2CC;
+  --border-hi:  #B8B5AD;
+  --orange:     #E05218;
+  --orange-dim: rgba(224,82,24,0.08);
+  --text:       #111110;
+  --muted:      #5A5955;
+  --subtle:     #999791;
+  --red:        #C4503A;
+  --green:      #2D8A55;
+  --font:       'Inter', system-ui, sans-serif;
+  --max:        1160px;
+  --radius:     10px;
+  --radius-sm:  8px;
+  --radius-xs:  6px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font-family: var(--font); font-size: 15px; -webkit-font-smoothing: antialiased; min-height: 100vh; }
+
+.wrap { max-width: var(--max); margin: 0 auto; padding: 0 28px; }
+
+/* Nav */
+nav { padding: 24px 0; display: flex; align-items: center; justify-content: space-between; }
+.nav-brand { font-size: 13px; font-weight: 700; letter-spacing: -0.01em; color: var(--text); text-decoration: none; }
+.nav-back { font-size: 12px; font-weight: 500; color: var(--subtle); text-decoration: none; transition: color .13s; }
+.nav-back:hover { color: var(--muted); }
+
+/* Hero */
+.hero { padding: 44px 0 52px; }
+.hero h1 { font-size: clamp(2.8rem, 8vw, 5rem); font-weight: 900; letter-spacing: -0.04em; line-height: 0.92; margin-bottom: 24px; }
+.hero h1 span { color: var(--orange); }
+.hero p { font-size: 1rem; color: var(--muted); line-height: 1.65; max-width: 400px; }
+
+.sep { height: 1px; background: var(--border); margin-bottom: 40px; }
+
+/* Tool layout */
+.layout { display: grid; grid-template-columns: 360px 1fr; gap: 14px; align-items: start; }
+@media(max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+
+/* Panels */
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; transition: border-color .13s; }
+.panel:hover { border-color: var(--border-hi); }
+.panel-head {
+  padding: 11px 18px; border-bottom: 1px solid var(--border);
+  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em;
+  color: var(--subtle); display: flex; align-items: center; justify-content: space-between;
+}
+.panel-body { padding: 18px; }
+
+/* Form labels */
+.slbl { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; color: var(--subtle); margin-bottom: 10px; }
+
+/* Grid inputs */
+.igrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.igrp { display: flex; flex-direction: column; gap: 4px; }
+.igrp > label { font-size: 11px; font-weight: 500; color: var(--muted); }
+.iwrap { position: relative; display: flex; align-items: center; }
+.iwrap input {
+  width: 100%; padding: 8px 30px 8px 11px;
+  background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-xs);
+  color: var(--text); font-family: var(--font); font-size: 13px; outline: none; transition: border-color .13s;
+}
+.iwrap input:focus { border-color: var(--border-hi); }
+.iwrap .unit { position: absolute; right: 9px; font-size: 10px; color: var(--subtle); pointer-events: none; }
+
+/* Unit toggle */
+.unit-toggle { display: flex; align-items: center; gap: 7px; margin-bottom: 14px; }
+.ut-label { font-size: 11px; font-weight: 500; color: var(--muted); }
+.ut-btn {
+  padding: 4px 11px; border: 1px solid var(--border); border-radius: 40px;
+  background: transparent; color: var(--subtle); font-size: 10px; font-weight: 600;
+  cursor: pointer; transition: all .13s; font-family: var(--font);
+}
+.ut-btn:hover { border-color: var(--border-hi); color: var(--muted); }
+.ut-btn.on { background: var(--text); border-color: var(--text); color: var(--bg); }
+
+/* Presets */
+.presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.pre {
+  padding: 5px 12px; border: 1px solid var(--border); border-radius: 40px;
+  background: transparent; color: var(--muted); font-size: 11px; font-weight: 500;
+  cursor: pointer; transition: all .13s; font-family: var(--font);
+}
+.pre:hover { border-color: var(--border-hi); color: var(--text); }
+.pre.on { background: var(--text); border-color: var(--text); color: var(--bg); }
+
+/* Parts list */
+.part { display: grid; grid-template-columns: 1fr 1fr 1fr 44px 26px; gap: 5px; margin-bottom: 5px; align-items: end; animation: fi .15s ease; }
+@keyframes fi { from { opacity:0; transform:translateY(-3px); } to { opacity:1; transform:translateY(0); } }
+.part input {
+  padding: 6px 7px; font-size: 11px;
+  background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-xs);
+  color: var(--text); font-family: var(--font); outline: none; transition: border-color .13s;
+}
+.part input:focus { border-color: var(--border-hi); }
+.part label { font-size: 9px; color: var(--subtle); margin-bottom: 2px; display: block; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; }
+.rm {
+  width: 26px; height: 26px; border: 1px solid var(--border); border-radius: var(--radius-xs);
+  background: transparent; color: var(--subtle); cursor: pointer; font-size: 13px;
+  display: flex; align-items: center; justify-content: center; transition: all .13s; line-height: 1;
+}
+.rm:hover { background: rgba(196,80,58,0.08); border-color: var(--red); color: var(--red); }
+.add {
+  width: 100%; padding: 8px; border: 1.5px dashed var(--border); border-radius: var(--radius-sm);
+  background: transparent; color: var(--subtle); font-size: 12px; font-weight: 500;
+  cursor: pointer; transition: all .13s; margin: 8px 0 16px; font-family: var(--font);
+}
+.add:hover { border-color: var(--border-hi); color: var(--muted); }
+
+/* Primary button */
+.go {
+  width: 100%; padding: 11px; background: var(--text); color: var(--bg);
+  border: none; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600;
+  cursor: pointer; transition: all .13s; font-family: var(--font); letter-spacing: -0.02em;
+}
+.go:hover { background: #333; }
+.go:active { background: #000; }
+
+/* Cost row */
+.cost-row { display: flex; align-items: center; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+.cost-row label { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.cost-row input {
+  width: 70px; padding: 5px 8px; font-size: 11px;
+  background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-xs);
+  color: var(--text); font-family: var(--font); outline: none; transition: border-color .13s;
+}
+.cost-row input:focus { border-color: var(--border-hi); }
+.cost-row .cr { margin-left: auto; font-size: 13px; font-weight: 700; color: var(--orange); }
+
+/* Empty state */
+.empty { text-align: center; padding: 64px 24px; color: var(--subtle); }
+.empty-icon { width: 36px; height: 36px; margin: 0 auto 12px; opacity: .25; }
+.empty-icon svg { width: 100%; height: 100%; }
+.empty h3 { font-size: 14px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+.empty p { font-size: 12px; max-width: 220px; margin: 0 auto; line-height: 1.5; }
+
+/* Stats bar */
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--border); border-bottom: 1px solid var(--border); }
+.stat { background: var(--surface); padding: 16px 10px; text-align: center; }
+.sv { font-size: 22px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; margin-bottom: 3px; }
+.sl { font-size: 9px; font-weight: 600; text-transform: uppercase; letter-spacing: .12em; color: var(--subtle); }
+.sv.cy { color: var(--orange); }
+.sv.gn { color: var(--green); }
+.sv.vi { color: var(--muted); }
+
+/* Legend */
+.legend { display: flex; flex-wrap: wrap; gap: 5px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+.leg { display: flex; align-items: center; gap: 5px; font-size: 10px; color: var(--muted); background: var(--surface-2); padding: 3px 8px; border-radius: 5px; }
+.ld { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+
+/* Sheet area */
+.sa { padding: 16px; }
+.st { font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+.sb { font-size: 9px; background: var(--surface-2); color: var(--subtle); padding: 2px 7px; border-radius: 5px; font-family: monospace; }
+.sc { width: 100%; border-radius: var(--radius-sm); border: 1px solid var(--border); margin-bottom: 10px; display: block; }
+
+/* Info strip */
+.info-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 48px; padding-top: 36px; border-top: 1px solid var(--border); }
+@media(max-width: 600px) { .info-strip { grid-template-columns: 1fr; } }
+.info-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; color: var(--subtle); margin-bottom: 6px; }
+.info-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+.info-desc { font-size: 12px; color: var(--muted); line-height: 1.55; }
+.info-desc a { color: var(--muted); }
+.info-desc a:hover { color: var(--text); }
+
+/* Footer */
+footer { margin-top: 64px; padding: 20px 0; border-top: 1px solid var(--border); font-size: 12px; color: var(--subtle); display: flex; justify-content: space-between; }
+footer a { color: var(--subtle); text-decoration: none; }
+footer a:hover { color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <nav>
+    <a class="nav-brand" href="../">Tools.</a>
+    <a class="nav-back" href="../">All tools</a>
+  </nav>
+
+  <div class="hero">
+    <h1>Plywood<br>Cut List<span>.</span></h1>
+    <p>Enter your parts, get an optimized layout. Guillotine algorithm with auto-rotation across as many sheets as needed.</p>
+  </div>
+
+  <div class="sep"></div>
+
+  <div class="layout">
+    <div class="panel">
+      <div class="panel-head">Input</div>
+      <div class="panel-body">
+        <div class="unit-toggle">
+          <span class="ut-label">Units</span>
+          <button class="ut-btn on" id="btn-in" onclick="setUnit('in')">Imperial (in)</button>
+          <button class="ut-btn" id="btn-mm" onclick="setUnit('mm')">Metric (mm)</button>
+        </div>
+
+        <div class="slbl">Sheet size</div>
+        <div class="igrid">
+          <div class="igrp"><label>Width</label><div class="iwrap"><input type="number" id="sw" value="48" min="1" step="0.125"><span class="unit">in</span></div></div>
+          <div class="igrp"><label>Height</label><div class="iwrap"><input type="number" id="sh" value="96" min="1" step="0.125"><span class="unit">in</span></div></div>
+        </div>
+        <div class="igrp" style="margin-bottom:16px">
+          <label>Saw kerf</label>
+          <div class="iwrap"><input type="number" id="kf" value="0.125" min="0" max="0.5" step="0.0625"><span class="unit">in</span></div>
+        </div>
+
+        <div class="slbl">Parts</div>
+        <div class="presets">
+          <button class="pre" onclick="ld('base')">Base cabinet</button>
+          <button class="pre" onclick="ld('wall')">Wall cabinet</button>
+          <button class="pre" onclick="ld('tall')">Tall cabinet</button>
+          <button class="pre" onclick="ld('shelf')">Bookshelf</button>
+          <button class="pre" onclick="ld('desk')">Desk</button>
+          <button class="pre" onclick="ld('clr')">Clear</button>
+        </div>
+
+        <div id="pc"></div>
+        <button class="add" onclick="ad()">+ Add part</button>
+        <button class="go" onclick="run()">Optimize layout &rarr;</button>
+
+        <div class="cost-row">
+          <label>$/sheet</label>
+          <input type="number" id="ps" value="55" min="0" step="1" onchange="uc()">
+          <div class="cr" id="tc"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">Results</div>
+      <div id="res">
+        <div class="empty">
+          <div class="empty-icon">
+            <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="3" y="3" width="30" height="30" rx="3" stroke="currentColor" stroke-width="1.5"/>
+              <rect x="3" y="3" width="14" height="14" rx="1" stroke="currentColor" stroke-width="1.5"/>
+              <rect x="3" y="19" width="8" height="11" rx="1" stroke="currentColor" stroke-width="1.5"/>
+              <rect x="13" y="19" width="20" height="11" rx="1" stroke="currentColor" stroke-width="1.5"/>
+            </svg>
+          </div>
+          <h3>Ready to optimize</h3>
+          <p>Add parts and click optimize to see your layout.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="info-strip">
+    <div class="info-item">
+      <div class="info-label">Algorithm</div>
+      <div class="info-title">Guillotine packing</div>
+      <div class="info-desc">Parts are sorted by area then placed with best-fit decreasing. Each placed piece splits remaining space into two new bins.</div>
+    </div>
+    <div class="info-item">
+      <div class="info-label">Auto-rotation</div>
+      <div class="info-title">Grain direction aware</div>
+      <div class="info-desc">Both orientations are tried for every part. Mark parts manually if grain direction matters for your project.</div>
+    </div>
+    <div class="info-item">
+      <div class="info-label">Export</div>
+      <div class="info-title">Coming soon</div>
+      <div class="info-desc">PDF and DXF export for CNC and shop use. Follow <a href="https://youtube.com/@ModologyStudios" target="_blank">@ModologyStudios</a> for updates.</div>
+    </div>
+  </div>
+
+  <footer>
+    <span>A free tool by Modology Studios</span>
+    <a href="https://modologystudios.com" target="_blank" rel="noopener">modologystudios.com</a>
+  </footer>
+
+</div>
+<script>
+let unit="in";const CF=25.4;function setUnit(u){if(u===unit)return;const old=unit;unit=u;if(old==="in"&&u==="mm"){["sw","sh","kf"].forEach(id=>{const el=document.getElementById(id);el.value=Math.round(parseFloat(el.value)*CF*10)/10});PP.forEach(p=>{p.w=Math.round(p.w*CF*10)/10;p.h=Math.round(p.h*CF*10)/10})}else{["sw","sh","kf"].forEach(id=>{const el=document.getElementById(id);el.value=Math.round(parseFloat(el.value)/CF*1000)/1000});PP.forEach(p=>{p.w=Math.round(p.w/CF*1000)/1000;p.h=Math.round(p.h/CF*1000)/1000})}rn();document.getElementById("btn-in").classList.toggle("on",u==="in");document.getElementById("btn-mm").classList.toggle("on",u==="mm");document.querySelectorAll(".unit").forEach(el=>el.textContent=u)}const CL=['#C4622D','#D4723D','#7BAA6B','#A8956E','#5B8FA8','#C46E4E','#7A9E6E','#B87E5A','#6B9EAE','#D48A6E','#5A8A6E','#C48A5A'];
+let pi=0,PP=[];
+function ad(n='',w='',h='',q=1){PP.push({id:pi++,n,w,h,q});rn()}
+function rm(id){PP=PP.filter(p=>p.id!==id);rn()}
+function up(id,f,v){const p=PP.find(x=>x.id===id);if(p)p[f]=f==='q'?(parseInt(v)||1):(f==='n'?v:(parseFloat(v)||0))}
+function rn(){document.getElementById('pc').innerHTML=PP.map(p=>`<div class="part">
+  <div><label>Name</label><input value="${p.n}" placeholder="Part" onchange="up(${p.id},'n',this.value)"></div>
+  <div><label>Width</label><input type="number" value="${p.w}" step="0.125" onchange="up(${p.id},'w',this.value)"></div>
+  <div><label>Height</label><input type="number" value="${p.h}" step="0.125" onchange="up(${p.id},'h',this.value)"></div>
+  <div><label>Qty</label><input type="number" value="${p.q}" min="1" max="99" onchange="up(${p.id},'q',this.value)"></div>
+  <button class="rm" onclick="rm(${p.id})">&#x2715;</button></div>`).join('')}
+const PR={
+  base:[['Side',23.5,34.5,2],['Bottom',23.5,22.5,1],['Back',34.5,22.5,1],['Top Rail',3.5,22.5,2],['Stile',3,22.5,1],['Shelf',22,21.5,1]],
+  wall:[['Side',11.75,30,2],['Top',11.75,28.5,1],['Bottom',11.75,28.5,1],['Back',30,28.5,1],['Shelf',11,27.5,1]],
+  tall:[['Side',23.5,84,2],['Bottom',23.5,22.5,1],['Top',23.5,22.5,1],['Back',84,22.5,1],['Shelf',22,21.5,4],['Divider',23.5,22.5,1]],
+  shelf:[['Side',11.75,72,2],['Shelf',11.25,34,5],['Top',12,35.5,1],['Bottom',12,35.5,1],['Back',35.5,72,1]],
+  desk:[['Top',24,60,1],['Side',24,29,2],['Rail',4,57,1],['Shelf',22,57,1],['Tray',12,26,1]]
+};
+function ld(t){document.querySelectorAll('.pre').forEach(b=>b.classList.remove('on'));event.target.classList.add('on');PP=[];pi=0;if(t==='clr'){rn();return}(PR[t]||[]).forEach(r=>{let w=r[1],h=r[2];if(unit==="mm"){w=Math.round(w*25.4*10)/10;h=Math.round(h*25.4*10)/10}ad(r[0],w,h,r[3])})}
+function run(){
+  const sw=parseFloat(document.getElementById('sw').value)||48;const sh=parseFloat(document.getElementById('sh').value)||96;const kf=parseFloat(document.getElementById('kf').value)||0.125;
+  let all=[];let ci=0;PP.forEach(p=>{if(p.w>0&&p.h>0){for(let i=0;i<(p.q||1);i++)all.push({n:p.n||'Part',w:p.w,h:p.h,col:CL[ci%CL.length]});ci++}});if(!all.length){return}all.sort((a,b)=>(b.w*b.h)-(a.w*a.h));
+  let sheets=[],unp=[...all];while(unp.length){let bins=[{x:0,y:0,w:sw,h:sh}];let pl=[],rest=[];for(let pt of unp){let best=null,bi=-1,bs=Infinity;for(let rot of[false,true]){const pw=rot?pt.h:pt.w,ph=rot?pt.w:pt.h;for(let i=0;i<bins.length;i++){const b=bins[i];if(pw<=b.w&&ph<=b.h){const tight=(b.w*b.h)-(pw*ph);const pos=b.y*1000+b.x;const sc=tight+pos*0.001;if(sc<bs){bs=sc;best={pw,ph,rot};bi=i}}}}if(best&&bi>=0){const b=bins[bi];pl.push({...pt,x:b.x,y:b.y,rot:best.rot,w:best.pw,h:best.ph});const rw=b.w-best.pw-kf,bh=b.h-best.ph-kf;bins.splice(bi,1);if(rw>0.125&&bh>0.125){if(rw*best.ph>=best.pw*bh){if(best.ph>0.125)bins.push({x:b.x+best.pw+kf,y:b.y,w:rw,h:best.ph});if(b.w>0.125)bins.push({x:b.x,y:b.y+best.ph+kf,w:b.w,h:bh})}else{if(b.w>0.125)bins.push({x:b.x,y:b.y+best.ph+kf,w:b.w,h:bh});if(best.ph>0.125)bins.push({x:b.x+best.pw+kf,y:b.y,w:rw,h:best.ph})}}else if(rw>0.125&&best.ph>0.125){bins.push({x:b.x+best.pw+kf,y:b.y,w:rw,h:best.ph})}else if(bh>0.125&&b.w>0.125){bins.push({x:b.x,y:b.y+best.ph+kf,w:b.w,h:bh})}}else{rest.push(pt)}}sheets.push(pl);unp=rest}dr(sheets,sw,sh)}
+function uc(){const s=parseInt(document.getElementById('res').dataset.sheets)||0;const ps=parseFloat(document.getElementById('ps').value)||0;document.getElementById('tc').textContent=s>0?`$${(s*ps).toFixed(0)} total`:''}
+function dr(sheets,sw,sh){const tot=sheets.length;let tpa=0;sheets.forEach(s=>s.forEach(p=>tpa+=p.w*p.h));const tsa=tot*sw*sh,used=(tpa/tsa*100),waste=100-used;const ps=parseFloat(document.getElementById('ps').value)||55;let h=`<div class="stats"><div class="stat"><div class="sv cy">${tot}</div><div class="sl">Sheets</div></div><div class="stat"><div class="sv gn">${used.toFixed(1)}%</div><div class="sl">Used</div></div><div class="stat"><div class="sv vi">${waste.toFixed(1)}%</div><div class="sl">Waste</div></div><div class="stat"><div class="sv cy">$${(tot*ps).toFixed(0)}</div><div class="sl">Est. cost</div></div></div>`;const seen={};let lg='';sheets.forEach(s=>s.forEach(p=>{if(!seen[p.n]){seen[p.n]=1;const d=p.rot?`${p.h}&#215;${p.w}"`:`${p.w}&#215;${p.h}"`;lg+=`<div class="leg"><div class="ld" style="background:${p.col}"></div>${p.n} ${d}</div>`}}));h+=`<div class="legend">${lg}</div>`;const sc=Math.min(3.5,580/sw)*(unit==="mm"?0.12:1);const cw=Math.round(sw*sc),ch=Math.round(sh*sc);sheets.forEach((parts,i)=>{const su=parts.reduce((s,p)=>s+p.w*p.h,0);const sw2=((sw*sh-su)/(sw*sh)*100);h+=`<div class="sa"><div class="st">Sheet ${i+1}<span class="sb">${sw2.toFixed(1)}% waste</span></div><canvas class="sc" id="cv${i}" width="${cw}" height="${ch}"></canvas></div>`});document.getElementById('res').innerHTML=h;document.getElementById('res').dataset.sheets=tot;uc();sheets.forEach((parts,i)=>{const cv=document.getElementById('cv'+i);if(!cv)return;const x=cv.getContext('2d');x.fillStyle='#E8E7E3';x.fillRect(0,0,cw,ch);x.strokeStyle='#D4D2CC';x.lineWidth=.5;for(let gx=0;gx<=sw;gx+=12){x.beginPath();x.moveTo(gx*sc,0);x.lineTo(gx*sc,ch);x.stroke()}for(let gy=0;gy<=sh;gy+=12){x.beginPath();x.moveTo(0,gy*sc);x.lineTo(cw,gy*sc);x.stroke()}x.strokeStyle='#C6BEB4';x.lineWidth=1;for(let gx=12;gx<sw;gx+=12){x.beginPath();x.moveTo(gx*sc,0);x.lineTo(gx*sc,5);x.stroke()}for(let gy=12;gy<sh;gy+=12){x.beginPath();x.moveTo(0,gy*sc);x.lineTo(5,gy*sc);x.stroke()}parts.forEach(p=>{const px=p.x*sc,py=p.y*sc,pw=p.w*sc,ph=p.h*sc;x.fillStyle=p.col+'28';x.fillRect(px,py,pw,ph);x.strokeStyle=p.col;x.lineWidth=1.5;x.strokeRect(px+.5,py+.5,pw-1,ph-1);if(pw>22&&ph>14){x.fillStyle=p.col;x.textAlign='center';x.textBaseline='middle';x.font=`600 ${Math.max(8,Math.min(11,pw/7))}px Inter,sans-serif`;x.fillText(p.n,px+pw/2,py+ph/2-5);x.font=`${Math.max(7,Math.min(10,pw/9))}px monospace`;x.fillStyle=p.col+'99';const d=p.rot?`${p.h}×${p.w}`:`${p.w}×${p.h}`;x.fillText(d+'"',px+pw/2,py+ph/2+8);if(p.rot){x.fillStyle=p.col+'66';x.font='8px sans-serif';x.fillText('↻',px+pw-8,py+10)}}});x.fillStyle='#5A5955';x.font='9px Inter,sans-serif';x.textAlign='center';x.fillText(`${sw}" × ${sh}"`,cw/2,ch-3)})}
+try{const h=location.hash.slice(1);if(h){const d=JSON.parse(atob(h));if(d.sw)document.getElementById('sw').value=d.sw;if(d.sh)document.getElementById('sh').value=d.sh;if(d.kf)document.getElementById('kf').value=d.kf;if(d.ps)document.getElementById('ps').value=d.ps;if(d.parts){PP=d.parts;pi=PP.length;rn()}}}catch(e){}
+function sv(){const d={sw:document.getElementById('sw').value,sh:document.getElementById('sh').value,kf:document.getElementById('kf').value,ps:document.getElementById('ps').value,parts:PP};location.hash=btoa(JSON.stringify(d))}
+document.querySelectorAll('input').forEach(el=>el.addEventListener('change',sv));ad();
+</script>
+</body>
+</html>

@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Modology Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800;900&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:       #EDECE8;
+  --surface:  #FAFAF8;
+  --border:   #D4D2CC;
+  --border-hi:#B8B5AD;
+  --orange:   #E05218;
+  --text:     #111110;
+  --muted:    #5A5955;
+  --subtle:   #999791;
+  --font:     'Inter', system-ui, sans-serif;
+  --max:      800px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Centered wrapper ─────────────────────────────────────────────── */
+
+.wrap {
+  max-width: var(--max);
+  margin: 0 auto;
+  width: 100%;
+  padding: 0 32px;
+}
+
+/* ── Nav ──────────────────────────────────────────────────────────── */
+
+nav {
+  padding: 24px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nav-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nav-brand {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+/* ── Hero ─────────────────────────────────────────────────────────── */
+
+.hero {
+  padding: 48px 0 56px;
+}
+
+.hero h1 {
+  font-size: clamp(3.8rem, 12vw, 6.5rem);
+  font-weight: 900;
+  letter-spacing: -0.045em;
+  line-height: 0.9;
+  color: var(--text);
+  margin-bottom: 28px;
+}
+
+.hero h1 .dot { color: var(--orange); }
+
+.hero-desc {
+  font-size: 1rem;
+  color: var(--muted);
+  line-height: 1.65;
+  max-width: 340px;
+}
+
+/* ── Section sep ──────────────────────────────────────────────────── */
+
+.sep { height: 1px; background: var(--border); }
+
+/* ── Grid ─────────────────────────────────────────────────────────── */
+
+.tools-section { padding: 44px 0 80px; }
+
+.section-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--subtle);
+  margin-bottom: 20px;
+}
+
+.tools-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 560px) {
+  .tools-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ── Tool card ────────────────────────────────────────────────────── */
+
+.tool-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 26px;
+  text-decoration: none;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.14s, box-shadow 0.14s;
+  position: relative;
+}
+
+.tool-card:hover {
+  border-color: var(--border-hi);
+  box-shadow: 0 4px 20px rgba(17,17,16,0.07);
+}
+
+.tool-card.featured { border-color: var(--orange); }
+
+.tool-tag {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--subtle);
+  margin-bottom: 18px;
+}
+
+.tool-card.featured .tool-tag { color: var(--orange); }
+
+.tool-name {
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+
+.tool-desc {
+  font-size: 0.875rem;
+  color: var(--muted);
+  line-height: 1.65;
+  margin-bottom: 24px;
+  flex: 1;
+}
+
+.tool-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tool-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.badge {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  padding: 3px 9px;
+  border-radius: 40px;
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.tool-arrow {
+  font-size: 1rem;
+  color: var(--subtle);
+  transition: color 0.14s, transform 0.14s;
+  flex-shrink: 0;
+}
+
+.tool-card:hover .tool-arrow {
+  color: var(--orange);
+  transform: translate(2px, -2px);
+}
+
+/* Coming soon */
+.tool-card.coming {
+  border-style: dashed;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* ── Footer ───────────────────────────────────────────────────────── */
+
+footer {
+  margin-top: auto;
+  border-top: 1px solid var(--border);
+  padding: 20px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.footer-l { font-size: 12px; color: var(--subtle); }
+
+.footer-r a {
+  font-size: 12px;
+  color: var(--subtle);
+  text-decoration: none;
+  transition: color 0.13s;
+}
+
+.footer-r a:hover { color: var(--muted); }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <nav>
+    <span class="nav-brand">Tools.</span>
+  </nav>
+</div>
+
+<div class="wrap">
+  <div class="hero">
+    <h1>Tools<span class="dot">.</span></h1>
+    <p class="hero-desc">Small, focused utilities for teams building with AI and making things. Free.</p>
+  </div>
+</div>
+
+<div class="wrap"><div class="sep"></div></div>
+
+<div class="wrap">
+  <div class="tools-section">
+    <p class="section-label">All tools</p>
+    <div class="tools-grid">
+
+      <a class="tool-card featured" href="/which-model/">
+        <div class="tool-tag">Decision tool</div>
+        <div class="tool-name">Which AI Model?</div>
+        <div class="tool-desc">Four questions, one specific model recommendation — with the reasoning. Covers Claude 4, GPT-4o, Gemini 2.5, Llama 4, and DeepSeek V3.</div>
+        <div class="tool-footer">
+          <div class="tool-badges">
+            <span class="badge">Free</span>
+            <span class="badge">No signup</span>
+            <span class="badge">8 models</span>
+          </div>
+          <span class="tool-arrow">↗</span>
+        </div>
+      </a>
+
+      <a class="tool-card" href="https://github.com/ModologyStudiosLLC/clawcost" target="_blank" rel="noopener">
+        <div class="tool-tag">Cost tracking</div>
+        <div class="tool-name">ClawCost</div>
+        <div class="tool-desc">Self-hosted proxy that records per-model AI spend in real time. Drop-in for any OpenAI-compatible endpoint. Hard budget limits, zero code changes.</div>
+        <div class="tool-footer">
+          <div class="tool-badges">
+            <span class="badge">Open source</span>
+            <span class="badge">Self-hosted</span>
+            <span class="badge">Docker</span>
+          </div>
+          <span class="tool-arrow">↗</span>
+        </div>
+      </a>
+
+      <a class="tool-card" href="/plywood-cut-optimizer/">
+        <div class="tool-tag">Workshop</div>
+        <div class="tool-name">Plywood Cut Optimizer</div>
+        <div class="tool-desc">Enter your parts list, set your sheet size, and get an optimized cut layout with waste percentage. Guillotine packing algorithm, runs in the browser.</div>
+        <div class="tool-footer">
+          <div class="tool-badges">
+            <span class="badge">Free</span>
+            <span class="badge">Offline-ready</span>
+          </div>
+          <span class="tool-arrow">↗</span>
+        </div>
+      </a>
+
+      <a class="tool-card" href="/prompt-estimator/">
+        <div class="tool-tag">Token tools</div>
+        <div class="tool-name">Prompt Estimator</div>
+        <div class="tool-desc">Paste a prompt and see token count, estimated cost across models, and context window headroom before you run it.</div>
+        <div class="tool-footer">
+          <div class="tool-badges">
+            <span class="badge">Free</span>
+            <span class="badge">No signup</span>
+            <span class="badge">8 models</span>
+          </div>
+          <span class="tool-arrow">↗</span>
+        </div>
+      </a>
+
+      <a class="tool-card" href="/context-visualizer/">
+        <div class="tool-tag">Token tools</div>
+        <div class="tool-name">Context Window Visualizer</div>
+        <div class="tool-desc">See how different content sizes fill each model's context window. Know when you'll hit the limit before it matters.</div>
+        <div class="tool-footer">
+          <div class="tool-badges">
+            <span class="badge">Free</span>
+            <span class="badge">No signup</span>
+            <span class="badge">8 models</span>
+          </div>
+          <span class="tool-arrow">↗</span>
+        </div>
+      </a>
+
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <footer>
+    <span class="footer-l">Built by Modology Studios</span>
+    <div class="footer-r">
+      <a href="https://modologystudios.com" target="_blank" rel="noopener">modologystudios.com</a>
+    </div>
+  </footer>
+</div>
+
+</body>
+</html>

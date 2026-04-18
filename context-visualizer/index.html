@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Context Window Visualizer — Modology Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800;900&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:         #EDECE8;
+  --surface:    #FAFAF8;
+  --surface-2:  #E4E3DF;
+  --border:     #D4D2CC;
+  --border-hi:  #B8B5AD;
+  --orange:     #E05218;
+  --orange-dim: rgba(224,82,24,0.08);
+  --text:       #111110;
+  --muted:      #5A5955;
+  --subtle:     #999791;
+  --red:        #C4503A;
+  --font:       'Inter', system-ui, sans-serif;
+  --max:        780px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font-family: var(--font); font-size: 15px; -webkit-font-smoothing: antialiased; min-height: 100vh; }
+
+.wrap { max-width: var(--max); margin: 0 auto; padding: 0 28px; }
+
+/* Nav */
+nav { padding: 24px 0; display: flex; align-items: center; justify-content: space-between; }
+.nav-brand { font-size: 13px; font-weight: 700; letter-spacing: -0.01em; color: var(--text); text-decoration: none; }
+.nav-back { font-size: 12px; font-weight: 500; color: var(--subtle); text-decoration: none; transition: color .13s; }
+.nav-back:hover { color: var(--muted); }
+
+/* Hero */
+.hero { padding: 44px 0 52px; }
+.hero h1 { font-size: clamp(2.8rem, 9vw, 5rem); font-weight: 900; letter-spacing: -0.04em; line-height: 0.92; margin-bottom: 24px; }
+.hero h1 span { color: var(--orange); }
+.hero p { font-size: 1rem; color: var(--muted); line-height: 1.65; max-width: 380px; }
+
+.sep { height: 1px; background: var(--border); margin-bottom: 40px; }
+
+/* Controls */
+.controls-label { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--subtle); margin-bottom: 14px; }
+
+/* Presets */
+.presets { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 28px; }
+.preset {
+  padding: 7px 15px; border-radius: 40px; border: 1px solid var(--border);
+  background: var(--surface); font-size: 0.8rem; font-weight: 500; color: var(--muted);
+  cursor: pointer; transition: all .13s; user-select: none;
+}
+.preset:hover { border-color: var(--border-hi); color: var(--text); }
+.preset.active { background: var(--text); border-color: var(--text); color: var(--bg); }
+
+/* Slider */
+.slider-section { margin-bottom: 32px; }
+.slider-row { display: flex; align-items: center; gap: 16px; margin-bottom: 8px; }
+.slider-val {
+  font-size: 1.8rem; font-weight: 900; letter-spacing: -0.04em;
+  color: var(--orange); min-width: 80px;
+}
+.slider-unit { font-size: 0.875rem; color: var(--muted); }
+input[type="range"] {
+  flex: 1; -webkit-appearance: none; height: 3px;
+  background: var(--border-hi); border-radius: 2px; outline: none; cursor: pointer;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%;
+  background: var(--text); cursor: pointer; transition: transform .12s;
+}
+input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+
+/* Model viz */
+.models-label { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--subtle); margin-bottom: 16px; }
+.model-viz-list { display: flex; flex-direction: column; gap: 8px; }
+
+.model-viz {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; padding: 16px 18px; transition: border-color .13s;
+}
+.model-viz:hover { border-color: var(--border-hi); }
+.model-viz.over { border-color: var(--red); }
+
+.mv-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
+.mv-name { font-size: 0.9rem; font-weight: 600; color: var(--text); }
+.mv-ctx { font-size: 0.75rem; color: var(--subtle); }
+.mv-pct { font-size: 0.9rem; font-weight: 700; }
+.mv-pct.ok { color: var(--text); }
+.mv-pct.warn { color: var(--orange); }
+.mv-pct.over { color: var(--red); }
+
+.mv-bar-bg { width: 100%; height: 6px; background: var(--surface-2); border-radius: 6px; overflow: hidden; margin-bottom: 6px; }
+.mv-bar-fill { height: 100%; border-radius: 6px; transition: width .35s ease, background .2s; }
+
+.mv-foot { display: flex; align-items: center; justify-content: space-between; }
+.mv-detail { font-size: 11px; color: var(--subtle); }
+.mv-tag {
+  font-size: 10px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase;
+  padding: 2px 8px; border-radius: 40px;
+}
+.mv-tag.ok   { background: rgba(45,138,85,0.1);  color: #2D8A55; }
+.mv-tag.warn { background: var(--orange-dim);     color: var(--orange); }
+.mv-tag.over { background: rgba(196,80,58,0.1);   color: var(--red); }
+
+/* Footnote */
+.footnote { font-size: 11px; color: var(--subtle); margin-top: 20px; line-height: 1.55; }
+
+footer { margin-top: 64px; padding: 20px 0; border-top: 1px solid var(--border); font-size: 12px; color: var(--subtle); display: flex; justify-content: space-between; }
+footer a { color: var(--subtle); text-decoration: none; }
+footer a:hover { color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <nav>
+    <a class="nav-brand" href="../">Tools.</a>
+    <a class="nav-back" href="../">All tools</a>
+  </nav>
+
+  <div class="hero">
+    <h1>Context<br>Window<span>.</span></h1>
+    <p>See how different content sizes fill each model's context window. Know when you'll hit the limit before it matters.</p>
+  </div>
+
+  <div class="sep"></div>
+
+  <div class="controls-label">Content size presets</div>
+  <div class="presets" id="presets"></div>
+
+  <div class="slider-section">
+    <div class="controls-label">Or set manually</div>
+    <div class="slider-row">
+      <div>
+        <div class="slider-val" id="slider-display">8K</div>
+        <div class="slider-unit">tokens</div>
+      </div>
+      <input type="range" id="token-slider" min="0" max="200" value="28" step="1"/>
+    </div>
+  </div>
+
+  <div class="models-label">How this fits each model</div>
+  <div class="model-viz-list" id="viz-list"></div>
+
+  <p class="footnote">
+    Token counts are approximate. 1 token ≈ 4 chars of English prose, ≈ 3 chars of code.
+    Context windows shown are standard API limits — some providers offer extended contexts.
+  </p>
+
+  <footer>
+    <span>A free tool by Modology Studios</span>
+    <a href="https://modologystudios.com" target="_blank" rel="noopener">modologystudios.com</a>
+  </footer>
+</div>
+
+<script>
+const MODELS = [
+  { name:"Claude Opus 4.6",    family:"Anthropic",    ctx:200000  },
+  { name:"Claude Sonnet 4.6",  family:"Anthropic",    ctx:200000  },
+  { name:"Claude Haiku 4.5",   family:"Anthropic",    ctx:200000  },
+  { name:"Gemini 2.5 Pro",     family:"Google",       ctx:1000000 },
+  { name:"GPT-4o",             family:"OpenAI",       ctx:128000  },
+  { name:"GPT-4o mini",        family:"OpenAI",       ctx:128000  },
+  { name:"Llama 4 Maverick",   family:"Meta (OSS)",   ctx:128000  },
+  { name:"DeepSeek V3",        family:"DeepSeek",     ctx:128000  },
+];
+
+// Slider uses a log-ish scale mapped to real token values
+// positions 0-200 → real token counts
+const TOKEN_VALUES = (() => {
+  const vals = [];
+  for (let i = 0; i <= 200; i++) {
+    // log scale: 0 → 100, 100 → 32K, 150 → 128K, 175 → 200K, 190 → 500K, 200 → 1M
+    const t = Math.round(Math.pow(10, i / 200 * 6) * 100);
+    vals.push(Math.min(t, 1_100_000));
+  }
+  return vals;
+})();
+
+const PRESETS = [
+  { label:"Short email",      tokens:200    },
+  { label:"Long doc",         tokens:5000   },
+  { label:"10-page PDF",      tokens:10000  },
+  { label:"Small codebase",   tokens:32000  },
+  { label:"Full codebase",    tokens:100000 },
+  { label:"Novel",            tokens:200000 },
+  { label:"Very large repo",  tokens:500000 },
+  { label:"Maximum (1M)",     tokens:1000000},
+];
+
+function fmtTokens(n) {
+  if (n >= 1_000_000) return `${(n/1_000_000).toFixed(1)}M`;
+  if (n >= 1000)      return `${(n/1000).toFixed(0)}K`;
+  return String(n);
+}
+
+function barColor(pct) {
+  if (pct >= 100) return '#C4503A';
+  if (pct >= 80)  return '#E05218';
+  return '#2D8A55';
+}
+
+function tagClass(pct) {
+  if (pct >= 100) return 'over';
+  if (pct >= 80)  return 'warn';
+  return 'ok';
+}
+
+function tagText(pct) {
+  if (pct >= 100) return 'Over limit';
+  if (pct >= 80)  return 'Nearly full';
+  return 'Fits';
+}
+
+function renderViz(tokens) {
+  document.getElementById('viz-list').innerHTML = MODELS.map(m => {
+    const pct = Math.min(100, Math.round((tokens / m.ctx) * 1000) / 10);
+    const rem = Math.max(0, m.ctx - tokens);
+    const tc = tagClass(pct >= 100 ? 100 : pct < 80 ? 0 : 80);
+    return `<div class="model-viz${pct>=100?' over':''}">
+      <div class="mv-head">
+        <div>
+          <div class="mv-name">${m.name}</div>
+          <div class="mv-ctx">${m.family} · ${fmtTokens(m.ctx)} ctx</div>
+        </div>
+        <div>
+          <div class="mv-pct ${pct>=100?'over':pct>=80?'warn':'ok'}">${pct>=100?'100+':pct}%</div>
+        </div>
+      </div>
+      <div class="mv-bar-bg">
+        <div class="mv-bar-fill" style="width:${Math.min(100,pct)}%;background:${barColor(pct)}"></div>
+      </div>
+      <div class="mv-foot">
+        <div class="mv-detail">${pct>=100?`${fmtTokens(tokens-m.ctx)} tokens over limit`:`${fmtTokens(rem)} tokens remaining`}</div>
+        <span class="mv-tag ${tc}">${tagText(pct>=100?100:pct>=80?80:0)}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function posToTokens(pos) { return TOKEN_VALUES[Math.round(pos)]; }
+
+function closestPos(tokens) {
+  let best = 0, bestDiff = Infinity;
+  for (let i = 0; i <= 200; i++) {
+    const d = Math.abs(TOKEN_VALUES[i] - tokens);
+    if (d < bestDiff) { bestDiff = d; best = i; }
+  }
+  return best;
+}
+
+function update(tokens) {
+  document.getElementById('slider-display').textContent = fmtTokens(tokens);
+  renderViz(tokens);
+  // update active preset
+  document.querySelectorAll('.preset').forEach(el => {
+    el.classList.toggle('active', parseInt(el.dataset.tokens) === tokens);
+  });
+}
+
+// Render presets
+document.getElementById('presets').innerHTML = PRESETS.map(p =>
+  `<button class="preset" data-tokens="${p.tokens}" onclick="setPreset(${p.tokens})">${p.label}</button>`
+).join('');
+
+function setPreset(tokens) {
+  document.getElementById('token-slider').value = closestPos(tokens);
+  update(tokens);
+}
+
+document.getElementById('token-slider').addEventListener('input', function() {
+  update(posToTokens(this.value));
+});
+
+// Init at 8K (about pos 28)
+update(8000);
+</script>
+</body>
+</html>

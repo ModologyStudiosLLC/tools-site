@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Prompt Estimator — Modology Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800;900&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:         #EDECE8;
+  --surface:    #FAFAF8;
+  --surface-2:  #E4E3DF;
+  --border:     #D4D2CC;
+  --border-hi:  #B8B5AD;
+  --orange:     #E05218;
+  --orange-dim: rgba(224,82,24,0.07);
+  --text:       #111110;
+  --muted:      #5A5955;
+  --subtle:     #999791;
+  --green:      #2D8A55;
+  --green-dim:  rgba(45,138,85,0.08);
+  --font:       'Inter', system-ui, sans-serif;
+  --max:        780px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font-family: var(--font); font-size: 15px; -webkit-font-smoothing: antialiased; min-height: 100vh; }
+
+.wrap { max-width: var(--max); margin: 0 auto; padding: 0 28px; }
+
+/* Nav */
+nav { padding: 24px 0; }
+.nav-brand { font-size: 13px; font-weight: 700; letter-spacing: -0.01em; color: var(--text); text-decoration: none; }
+.nav-row { display: flex; align-items: center; justify-content: space-between; }
+.nav-back { font-size: 12px; font-weight: 500; color: var(--subtle); text-decoration: none; transition: color .13s; }
+.nav-back:hover { color: var(--muted); }
+
+/* Hero */
+.hero { padding: 44px 0 52px; }
+.hero h1 { font-size: clamp(3rem, 9vw, 5.5rem); font-weight: 900; letter-spacing: -0.04em; line-height: 0.92; margin-bottom: 24px; }
+.hero h1 span { color: var(--orange); }
+.hero p { font-size: 1rem; color: var(--muted); line-height: 1.65; max-width: 360px; }
+
+/* Sep */
+.sep { height: 1px; background: var(--border); margin-bottom: 40px; }
+
+/* Input area */
+.input-label { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--subtle); margin-bottom: 10px; }
+textarea {
+  width: 100%; min-height: 200px; padding: 16px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: 10px; font-family: var(--font);
+  font-size: 0.9rem; color: var(--text); resize: vertical; outline: none;
+  transition: border-color .13s; line-height: 1.6;
+}
+textarea::placeholder { color: var(--subtle); }
+textarea:focus { border-color: var(--border-hi); }
+
+/* Live counter */
+.live-row {
+  display: flex; align-items: baseline; gap: 20px; margin-top: 14px; margin-bottom: 36px;
+  padding: 14px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+}
+.live-stat { display: flex; flex-direction: column; gap: 2px; }
+.live-val { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.03em; color: var(--text); line-height: 1; }
+.live-val.orange { color: var(--orange); }
+.live-lbl { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .09em; color: var(--subtle); }
+.live-div { width: 1px; background: var(--border); height: 32px; }
+.live-note { font-size: 11px; color: var(--subtle); margin-left: auto; max-width: 180px; text-align: right; line-height: 1.4; }
+
+/* Model table */
+.table-label { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--subtle); margin-bottom: 14px; }
+.model-rows { display: flex; flex-direction: column; gap: 6px; }
+
+.model-row {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+  padding: 14px 16px; display: grid;
+  grid-template-columns: 1fr 80px 80px 140px;
+  gap: 12px; align-items: center;
+  transition: border-color .13s;
+}
+.model-row:hover { border-color: var(--border-hi); }
+.model-row.best { border-color: var(--green); background: var(--green-dim); }
+
+.mr-name { font-size: 0.875rem; font-weight: 600; color: var(--text); }
+.mr-family { font-size: 0.72rem; color: var(--subtle); margin-top: 2px; }
+
+.mr-cost { font-size: 0.875rem; font-weight: 700; color: var(--text); text-align: right; }
+.mr-cost.zero { color: var(--green); }
+.mr-cost-lbl { font-size: 9px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: var(--subtle); text-align: right; }
+
+.mr-bar-wrap { display: flex; flex-direction: column; gap: 4px; }
+.mr-bar-row { display: flex; align-items: center; gap: 6px; }
+.mr-bar-bg { flex: 1; height: 4px; background: var(--surface-2); border-radius: 4px; overflow: hidden; }
+.mr-bar-fill { height: 100%; border-radius: 4px; background: var(--orange); transition: width .3s ease; }
+.mr-bar-fill.over { background: #C4503A; }
+.mr-bar-pct { font-size: 10px; font-weight: 600; color: var(--muted); min-width: 32px; text-align: right; }
+.mr-bar-lbl { font-size: 9px; color: var(--subtle); }
+
+.best-tag {
+  position: absolute; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em;
+  color: var(--green); display: none;
+}
+.model-row.best .best-tag { display: inline; }
+
+.empty-state { padding: 32px; text-align: center; color: var(--subtle); font-size: 0.875rem; }
+
+/* Note */
+.footnote { font-size: 11px; color: var(--subtle); margin-top: 20px; line-height: 1.55; }
+
+/* Footer */
+footer { margin-top: 64px; padding: 20px 0; border-top: 1px solid var(--border); font-size: 12px; color: var(--subtle); display: flex; justify-content: space-between; }
+footer a { color: var(--subtle); text-decoration: none; }
+footer a:hover { color: var(--muted); }
+
+@media (max-width: 540px) {
+  .model-row { grid-template-columns: 1fr 80px; }
+  .mr-bar-wrap { display: none; }
+  .live-note { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <div class="nav-row">
+      <a class="nav-brand" href="../">Tools.</a>
+      <a class="nav-back" href="../">All tools</a>
+    </div>
+  </nav>
+
+  <div class="hero">
+    <h1>Prompt<br>Estimator<span>.</span></h1>
+    <p>Paste a prompt. See token count and what it costs across every major model — before you send it.</p>
+  </div>
+
+  <div class="sep"></div>
+
+  <div class="input-label">Your prompt</div>
+  <textarea id="prompt-input" placeholder="Paste your prompt here…" autofocus></textarea>
+
+  <div class="live-row" id="live-row">
+    <div class="live-stat">
+      <div class="live-val" id="live-tokens">0</div>
+      <div class="live-lbl">est. tokens</div>
+    </div>
+    <div class="live-div"></div>
+    <div class="live-stat">
+      <div class="live-val" id="live-chars">0</div>
+      <div class="live-lbl">characters</div>
+    </div>
+    <div class="live-div"></div>
+    <div class="live-stat">
+      <div class="live-val" id="live-words">0</div>
+      <div class="live-lbl">words</div>
+    </div>
+    <div class="live-note">Token count is approximate (÷4 for English prose, ÷3 for code)</div>
+  </div>
+
+  <div class="table-label">Cost &amp; context across models</div>
+  <div class="model-rows" id="model-rows">
+    <div class="empty-state">Paste a prompt above to see costs.</div>
+  </div>
+
+  <p class="footnote">
+    Costs shown are input-only at list pricing. Output costs depend on response length.
+    Pricing accurate as of Apr 2026 — check provider pages for current rates.
+  </p>
+
+  <footer>
+    <span>A free tool by Modology Studios</span>
+    <a href="https://modologystudios.com" target="_blank" rel="noopener">modologystudios.com</a>
+  </footer>
+</div>
+
+<script>
+const MODELS = [
+  { id:"opus46",      name:"Claude Opus 4.6",    family:"Anthropic",      context:200000,  costIn:15,   vision:true  },
+  { id:"sonnet46",    name:"Claude Sonnet 4.6",  family:"Anthropic",      context:200000,  costIn:3,    vision:true  },
+  { id:"haiku45",     name:"Claude Haiku 4.5",   family:"Anthropic",      context:200000,  costIn:0.8,  vision:true  },
+  { id:"gpt4o",       name:"GPT-4o",             family:"OpenAI",         context:128000,  costIn:2.5,  vision:true  },
+  { id:"gpt4omini",   name:"GPT-4o mini",        family:"OpenAI",         context:128000,  costIn:0.15, vision:true  },
+  { id:"gemini25pro", name:"Gemini 2.5 Pro",     family:"Google",         context:1000000, costIn:1.25, vision:true  },
+  { id:"llama4",      name:"Llama 4 Maverick",   family:"Meta (OSS)",     context:128000,  costIn:0.22, vision:true  },
+  { id:"deepseekv3",  name:"DeepSeek V3",        family:"DeepSeek",       context:128000,  costIn:0.27, vision:false },
+];
+
+function estimateTokens(text) {
+  if (!text.trim()) return 0;
+  // Heuristic: code/technical → ÷3, prose → ÷4
+  const codeChars = (text.match(/[{}\[\]();=><]/g)||[]).length;
+  const ratio = codeChars / text.length > 0.05 ? 3 : 4;
+  return Math.max(1, Math.round(text.length / ratio));
+}
+
+function countWords(text) {
+  return text.trim() ? text.trim().split(/\s+/).length : 0;
+}
+
+function fmtCost(dollars) {
+  if (dollars === 0) return '$0.000';
+  if (dollars < 0.001) return `$${dollars.toFixed(5)}`;
+  if (dollars < 0.01)  return `$${dollars.toFixed(4)}`;
+  if (dollars < 1)     return `$${dollars.toFixed(4)}`;
+  return `$${dollars.toFixed(3)}`;
+}
+
+function render(tokens) {
+  const container = document.getElementById('model-rows');
+  if (tokens === 0) {
+    container.innerHTML = '<div class="empty-state">Paste a prompt above to see costs.</div>';
+    return;
+  }
+
+  // Find cheapest for "best" tag
+  const costs = MODELS.map(m => ({ m, cost: (tokens / 1_000_000) * m.costIn }));
+  const minCost = Math.min(...costs.map(c => c.cost));
+
+  container.innerHTML = costs.map(({ m, cost }) => {
+    const pct = Math.min(100, Math.round((tokens / m.context) * 100));
+    const over = tokens > m.context;
+    const isBest = cost === minCost;
+    const headroom = over ? 0 : m.context - tokens;
+    const headroomK = headroom >= 1000 ? `${(headroom/1000).toFixed(0)}K` : headroom;
+
+    return `<div class="model-row${isBest ? ' best' : ''}">
+      <div>
+        <div class="mr-name">${m.name}${isBest ? ' <span class="best-tag">✓ cheapest</span>' : ''}</div>
+        <div class="mr-family">${m.family}</div>
+      </div>
+      <div>
+        <div class="mr-cost${cost < 0.001 ? ' zero' : ''}">${fmtCost(cost)}</div>
+        <div class="mr-cost-lbl">input cost</div>
+      </div>
+      <div>
+        <div class="mr-cost">${over ? '—' : headroomK+'t'}</div>
+        <div class="mr-cost-lbl">${over ? 'over limit' : 'headroom'}</div>
+      </div>
+      <div class="mr-bar-wrap">
+        <div class="mr-bar-row">
+          <div class="mr-bar-bg"><div class="mr-bar-fill${over ? ' over' : ''}" style="width:${pct}%"></div></div>
+          <div class="mr-bar-pct">${pct}%</div>
+        </div>
+        <div class="mr-bar-lbl">${over ? 'exceeds context window' : 'of context used'}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+document.getElementById('prompt-input').addEventListener('input', function() {
+  const text = this.value;
+  const tokens = estimateTokens(text);
+  const words = countWords(text);
+  document.getElementById('live-tokens').textContent = tokens.toLocaleString();
+  document.getElementById('live-chars').textContent = text.length.toLocaleString();
+  document.getElementById('live-words').textContent = words.toLocaleString();
+  document.getElementById('live-tokens').classList.toggle('orange', tokens > 0);
+  render(tokens);
+});
+</script>
+</body>
+</html>
