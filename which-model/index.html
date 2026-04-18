@@ -470,6 +470,19 @@ input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
 }
 
 .anim { animation: fadeUp 0.28s ease both; }
+
+@media (max-width: 480px) {
+  nav { padding: 16px; }
+  .hero { padding: 28px 16px 36px; }
+  .content { padding: 0 16px 60px; }
+  /* Badge stays top-right; reduce name padding so text doesn't collide */
+  .model-name { padding-right: 72px; font-size: 1.1rem; }
+  /* Slider reading: shrink so slider has room */
+  .slider-reading { min-width: 72px; font-size: 0.75rem; }
+  .slider-end { font-size: 0.72rem; }
+  /* Task cards already 2-col — just reduce padding */
+  .task-card { padding: 14px 10px; }
+}
 </style>
 </head>
 <body>

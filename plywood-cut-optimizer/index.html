@@ -172,6 +172,19 @@ nav { padding: 24px 0; display: flex; align-items: center; justify-content: spac
 /* Info strip */
 .info-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 48px; padding-top: 36px; border-top: 1px solid var(--border); }
 @media(max-width: 600px) { .info-strip { grid-template-columns: 1fr; } }
+
+@media(max-width: 500px) {
+  .wrap { padding: 0 16px; }
+  .hero { padding: 28px 0 36px; }
+  /* Parts row: name full-width, then W / H / Qty / Delete */
+  .part { grid-template-columns: 1fr 1fr 1fr 28px; }
+  .part > div:first-child { grid-column: 1 / -1; }
+  .rm { width: 28px; height: 28px; }
+}
+@media(max-width: 380px) {
+  /* Stats bar 2×2 on very small screens */
+  .stats { grid-template-columns: repeat(2, 1fr); }
+}
 .info-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; color: var(--subtle); margin-bottom: 6px; }
 .info-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
 .info-desc { font-size: 12px; color: var(--muted); line-height: 1.55; }
