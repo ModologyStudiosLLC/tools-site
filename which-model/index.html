@@ -605,13 +605,13 @@ function scoreModels(task, quality, contextSize, constraints) {
     const q = quality/100, spd = 1-q;
     const costScore = 1 - Math.min(m.costIn/15, 1);
     s += spd * 20 * costScore;
-    const qMap = { opus46:1, gemini25pro:0.9, sonnet46:0.88, gpt4o:0.82, mistral:0.75, llama3370b:0.72, haiku45:0.65, gpt4omini:0.60 };
+    const qMap = { opus46:1, gemini25pro:0.9, sonnet46:0.88, gpt4o:0.82, deepseekv3:0.80, llama4:0.78, haiku45:0.65, gpt4omini:0.60 };
     s += q * 30 * (qMap[id]||0.5);
     const ctxNeeds = { small:8000, medium:32000, large:200000, xlarge:500000 };
     s += m.context >= (ctxNeeds[contextSize]||32000) ? 15 : -20;
     if (constraints.includes("cost"))      { s += costScore*15; if (m.costIn>5) s-=25; }
     if (constraints.includes("speed"))     { s += spd*15; }
-    if (constraints.includes("privacy"))   { s += id==="llama3370b" ? 30 : -30; }
+    if (constraints.includes("privacy"))   { s += id==="llama4" ? 30 : -30; }
     if (constraints.includes("openai"))    { if (id==="gpt4o"||id==="gpt4omini") s+=20; }
     if (constraints.includes("vision_req")){ if (!m.vision) s-=50; }
     if (contextSize==="xlarge")            { if (id==="gemini25pro") s+=25; if (m.context<500000) s-=15; }
